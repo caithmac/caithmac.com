@@ -1,5 +1,17 @@
 ---
-// Base layout — minimal, clean
+// BaseLayout — personal library / writer's website / art gallery
+const { title, current, artwork, caption, sidebarTitle, sidebarLinks = [], imageStrip = [] } = Astro.props;
+
+const defaultPaintings: Record<string, { src: string; caption: string }> = {
+  about:    { src: 'paintings/web-water-lilies-1678.jpg', caption: 'Claude Monet, Water Lilies, 1907 (W.1678)' },
+  writing:  { src: 'paintings/web-woman-parasol.jpg',    caption: 'Claude Monet, Woman with a Parasol, 1875' },
+  research: { src: 'paintings/web-water-lilies-met.jpg', caption: 'Claude Monet, Water Lilies, 1916–1919 (The Met)' },
+  now:      { src: 'paintings/web-impression-sunrise.jpg', caption: 'Claude Monet, Impression, Sunrise, 1872' },
+};
+
+const painting = artwork ? { src: artwork, caption: caption || '' } : defaultPaintings[current] || null;
+const showImageStrip = imageStrip.length > 0;
+const hasSidebar = sidebarLinks.length > 0;
 ---
 
 <!DOCTYPE html>
@@ -7,74 +19,459 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{Astro.props.title ? `${Astro.props.title} — caithmac` : 'caithmac'}</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>{title ? `${title} / caithmac` : 'caithmac'}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet">
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <script src="/pagefind/pagefind-ui.js" is:inline></script>
   <style is:global>
     :root {
-      --bg: #fafafa;
-      --text: #1a1a1a;
-      --muted: #888;
-      --accent: #2563eb;
-      --border: #e5e5e5;
+      --bg: #faf8f5;
+      --text: #1c1c1c;
+      --muted: #6e6e6e;
+      --faint: #d4cfc8;
+      --accent: #8b5e3c;
+      --hover: #f0ebe0;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #111;
-        --text: #e5e5e5;
-        --muted: #666;
-        --accent: #60a5fa;
-        --border: #333;
-      }
-    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.7;
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 4rem 1.5rem;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
     }
-    header { margin-bottom: 3rem; }
-    header a {
-      font-size: 1.2rem;
-      font-weight: 600;
+
+    /* ── site header ── */
+    .site-header {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .site-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.3rem;
+      font-weight: 500;
       color: var(--text);
       text-decoration: none;
+      letter-spacing: 0.02em;
     }
-    nav { display: flex; gap: 1.5rem; margin-top: 0.75rem; }
-    nav a {
+    .site-nav {
+      display: flex;
+      gap: 1.2rem;
+      align-items: baseline;
+    }
+    .site-nav a {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.95rem;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: all 0.15s;
     }
-    nav a:hover, nav a.active { color: var(--accent); }
-    h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
-    h2 { font-size: 1.2rem; margin-top: 2rem; margin-bottom: 0.5rem; }
-    p { margin-bottom: 1rem; color: var(--text); }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    ul { padding-left: 1.5rem; margin-bottom: 1rem; }
-    li { margin-bottom: 0.4rem; }
-    footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── search button ── */
+    .search-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 0 0 2px 0;
+      border-bottom: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .search-toggle:hover {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── search overlay ── */
+    .search-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(250,248,245,0.97);
+      z-index: 1000;
+      padding: 3rem 1.5rem;
+      overflow-y: auto;
+    }
+    .search-overlay.open {
+      display: block;
+    }
+    .search-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .search-container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .search-container h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── full-width artwork ── */
+    .artwork {
+      width: 100%;
+      height: 30vh;
+      min-height: 220px;
+      max-height: 380px;
+      overflow: hidden;
+      position: relative;
+      border-bottom: 1px solid var(--faint);
+    }
+    .artwork img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .artwork-caption {
+      position: absolute;
+      bottom: 0.8rem;
+      right: 1.5rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.55);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* ── image strip ── */
+    .image-strip {
+      display: flex;
+      gap: 0;
+      width: 100%;
+      height: 28vh;
+      min-height: 200px;
+      max-height: 340px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--faint);
+    }
+    .image-strip img {
+      flex: 1;
+      height: 100%;
+      object-fit: cover;
+      min-width: 0;
+    }
+
+    /* ── two-column body ── */
+    .journal-body {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 3rem;
+      padding: 3rem 2rem 5rem;
+    }
+    .journal-body.no-sidebar {
+      grid-template-columns: 1fr;
+      max-width: 640px;
+    }
+
+    /* ── left column ── */
+    .main-content {
+      min-height: 50vh;
+      max-width: 600px;
+    }
+    .journal-body.no-sidebar .main-content {
+      max-width: 100%;
+    }
+
+    .main-content h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.4rem;
+      font-weight: 500;
+      line-height: 1.15;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+    .main-content .subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+    .main-content h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 500;
+      margin-top: 2.5rem;
+      margin-bottom: 0.6rem;
+      color: var(--text);
+    }
+    .main-content p {
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #2a2a2a;
+    }
+    .main-content a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+      transition: border-color 0.15s;
+    }
+    .main-content a:hover {
+      border-bottom-color: var(--text);
+    }
+    .main-content ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 2rem;
+    }
+    .main-content li {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--faint);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ── right column ── */
+    .context-nav {
+      padding-top: 0.3rem;
+      position: sticky;
+      top: 2rem;
+    }
+    .context-nav h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--faint);
+    }
+    .context-nav a {
+      display: block;
+      padding: 0.55rem 0;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      border-bottom: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .context-nav a:hover {
+      color: var(--accent);
+      padding-left: 0.35rem;
+    }
+    .context-nav a + a {
+      border-top: 1px solid var(--faint);
+    }
+    .context-nav .nav-label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.1rem;
+    }
+
+    /* ── footer ── */
+    .site-footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+      border-top: 1px solid var(--faint);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── responsive ── */
+    @media (max-width: 768px) {
+      .site-header {
+        padding: 1rem 1rem 0;
+        flex-wrap: wrap;
+      }
+      .site-nav {
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-top: 0.3rem;
+      }
+      .site-nav a {
+        font-size: 0.72rem;
+      }
+      .search-toggle {
+        font-size: 0.75rem;
+      }
+
+      .artwork, .image-strip {
+        height: 20vh;
+        min-height: 140px;
+        max-height: 220px;
+      }
+      .artwork-caption {
+        font-size: 0.65rem;
+        right: 0.8rem;
+        bottom: 0.4rem;
+      }
+
+      .journal-body {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 1.5rem 1rem 2.5rem;
+      }
+      .main-content {
+        max-width: 100%;
+      }
+      .main-content h1 {
+        font-size: 1.8rem;
+      }
+      .main-content h2 {
+        font-size: 1.2rem;
+        margin-top: 1.8rem;
+      }
+      .main-content p {
+        font-size: 0.95rem;
+        line-height: 1.7;
+      }
+      .main-content .subtitle {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .context-nav {
+        position: static;
+        border-top: 1px solid var(--faint);
+        padding-top: 1.2rem;
+      }
+
+      .site-footer {
+        padding: 1.5rem 1rem 3rem;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .search-overlay {
+        padding: 2rem 1rem;
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <a href="/">caithmac</a>
-    <nav>
-      <a href="/writing" class={Astro.props.current === 'writing' ? 'active' : ''}>writing</a>
-      <a href="/research" class={Astro.props.current === 'research' ? 'active' : ''}>research</a>
-      <a href="/now" class={Astro.props.current === 'now' ? 'active' : ''}>now</a>
+
+  <header class="site-header">
+    <a href="/" class="site-title">caithmac</a>
+    <nav class="site-nav">
+      <a href="/about" class={current === 'about' ? 'active' : ''}>about</a>
+      <a href="/research" class={current === 'research' ? 'active' : ''}>research</a>
+      <a href="/writing" class={current === 'writing' ? 'active' : ''}>writing</a>
+      <a href="/books" class={current === 'books' ? 'active' : ''}>books</a>
+      <a href="/now" class={current === 'now' ? 'active' : ''}>random</a>
+      <button class="search-toggle" id="search-toggle" aria-label="Search">⌕</button>
     </nav>
   </header>
 
-  <main>
-    <slot />
-  </main>
+  <!-- Search overlay -->
+  <div class="search-overlay" id="search-overlay">
+    <button class="search-close" id="search-close" aria-label="Close search">×</button>
+    <div class="search-container">
+      <h2>search</h2>
+      <div id="search"></div>
+    </div>
+  </div>
 
-  <footer>
-    &copy; {new Date().getFullYear()} caithmac
+  {showImageStrip ? (
+    <div class="image-strip">
+      {imageStrip.map((img: { src: string; alt: string }) => (
+        <img src={img.src} alt={img.alt} />
+      ))}
+    </div>
+  ) : painting ? (
+    <div class="artwork">
+      <img src={`/${painting.src}`} alt={painting.caption}>
+      <span class="artwork-caption">{painting.caption}</span>
+    </div>
+  ) : null}
+
+  <div class={`journal-body${hasSidebar ? '' : ' no-sidebar'}`}>
+    <main class="main-content">
+      <slot />
+    </main>
+
+    {hasSidebar && (
+      <aside class="context-nav">
+        <h3>{sidebarTitle || 'browse'}</h3>
+        {sidebarLinks.map((link: { href: string; label?: string; text: string }) => (
+          <a href={link.href}>
+            {link.label && <span class="nav-label">{link.label}</span>}
+            {link.text}
+          </a>
+        ))}
+      </aside>
+    )}
+  </div>
+
+  {showImageStrip && (
+    <div class="image-strip" style="border-top: 1px solid var(--faint); border-bottom: none;">
+      {imageStrip.map((img: { src: string; alt: string }) => (
+        <img src={img.src} alt={img.alt} />
+      ))}
+    </div>
+  )}
+
+  <footer class="site-footer">
+    <span>© {new Date().getFullYear()} caithmac</span>
+    <span>caithmac</span>
   </footer>
+
+  <script is:inline>
+    // Search toggle
+    const toggle = document.getElementById('search-toggle');
+    const overlay = document.getElementById('search-overlay');
+    const close = document.getElementById('search-close');
+
+    toggle?.addEventListener('click', () => overlay?.classList.add('open'));
+    close?.addEventListener('click', () => overlay?.classList.remove('open'));
+    overlay?.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') overlay?.classList.remove('open');
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        overlay?.classList.toggle('open');
+      }
+    });
+
+    // Init pagefind
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof PagefindUI !== 'undefined') {
+        new PagefindUI({
+          element: '#search',
+          showSubResults: true,
+          showImages: false,
+        });
+      }
+    });
+  </script>
+
 </body>
 </html>

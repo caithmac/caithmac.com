@@ -1,8 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const imageStrip = [
+  { src: '/paintings/web-impression-sunrise.jpg', alt: 'Claude Monet, Impression, Sunrise, 1872' },
+  { src: '/paintings/web-bridge-water-lilies.jpg', alt: 'Claude Monet, Bridge over a Pond of Water Lilies, 1899' },
+  { src: '/paintings/web-woman-parasol.jpg', alt: 'Claude Monet, Woman with a Parasol, 1875' },
+  { src: '/paintings/web-water-lilies-met.jpg', alt: 'Claude Monet, Water Lilies, 1916–1919' },
+];
 ---
 
-<BaseLayout>
+<BaseLayout current="home" imageStrip={imageStrip}>
   <h1>caithmac</h1>
-  <p>stories, poems, research.</p>
+
+  <p>Welcome to my digital magazine.</p>
+
+  <p>I made multiple websites, but never committed to one. So I paid for one, and hoping to commit to this and fill it to the brim with my essays, poems, stories, and research writing.</p>
+
+  <p>Feel free to look around.</p>
 </BaseLayout>

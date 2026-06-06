@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && npx pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types"
@@ -15,6 +15,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^13.6.1",
     "astro": "^6.4.4",
+    "pagefind": "^1.5.2",
     "wrangler": "^4.98.0"
   },
   "overrides": {

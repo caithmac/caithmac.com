@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const sidebarLinks = [
+  { href: '/research', label: 'essay', text: 'ensemble consensus for active learning' },
+  { href: '/now', label: 'status', text: 'what i\'m doing right now' },
+  { href: '/writing', label: 'stories', text: 'coming soon' },
+];
+---
+
+<BaseLayout
+  current="about"
+  sidebarTitle="elsewhere"
+  sidebarLinks={sidebarLinks}
+>
+  <h1>About Me</h1>
+  <p class="subtitle">last updated: September 29, 2024</p>
+
+  <p>Hello! I am <strong>Satya Pratik Srivastava</strong>. Currently pursuing PhD Computer Science at Shiv Nadar University under Dr. Rajeev Singh.</p>
+
+  <p>
+    B.Tech — Aerospace Engineering<br/>
+    M.Tech — Avionics Engineering<br/>
+    Currently working — Notes
+  </p>
+
+  <p>Have a knack and interest for everything.</p>
+
+  <h2>interests</h2>
+  <ul>
+    <li>Astronomy</li>
+    <li>Computers</li>
+    <li>Artificial Intelligence / Deep Learning</li>
+    <li>Philosophy</li>
+    <li>International Relations</li>
+  </ul>
+
+  <h2>find me</h2>
+  <ul>
+    <li>Email — <a href="mailto:ss864@snu.edu">ss864@snu.edu</a></li>
+    <li>Twitter — <a href="https://x.com/caithmac">@caithmac</a></li>
+    <li>LinkedIn — <a href="https://www.linkedin.com/in/satya-pratik-srivastava/">satya-pratik-srivastava</a></li>
+  </ul>
+
+  <p style="margin-top: 2rem; font-style: italic; color: var(--muted);">
+    listening to: Teri aankhon ke siwa duniya mein rakha kya hai
+  </p>
+</BaseLayout>

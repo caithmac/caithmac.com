@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>caithmac — vibe options</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e8e0d5; padding: 3rem 1.5rem; }
+  h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8b7355; margin-bottom: 1.5rem; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+  .card { border-radius: 12px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); cursor: pointer; transition: transform 0.15s; }
+  .card:hover { transform: translateY(-2px); }
+  .preview { padding: 2rem 1.5rem 1.5rem; min-height: 240px; }
+  .label { padding: 0.75rem 1.5rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-align: center; }
+
+  /* ── Variant 1: Reading Room ── */
+  .v1 { background: #fdf6ec; color: #3d2b1f; }
+  .v1 .preview { font-family: Georgia, "Times New Roman", serif; }
+  .v1 h1 { font-size: 1.5rem; font-weight: normal; margin-bottom: 0.3rem; }
+  .v1 .nav { display: flex; gap: 1.2rem; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+  .v1 .nav a { color: #8b5e3c; text-decoration: none; }
+  .v1 .nav a:hover { color: #5c3a1e; }
+  .v1 p { line-height: 1.8; font-size: 0.95rem; }
+  .v1 .label { background: #f5e6d3; color: #5c3a1e; }
+
+  /* ── Variant 2: Study ── */
+  .v2 { background: #1e1b18; color: #d4c5b2; }
+  .v2 .preview { font-family: Georgia, "Times New Roman", serif; }
+  .v2 h1 { font-size: 1.5rem; font-weight: normal; margin-bottom: 0.3rem; color: #e8d5b7; }
+  .v2 .nav { display: flex; gap: 1.2rem; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+  .v2 .nav a { color: #a09080; text-decoration: none; }
+  .v2 .nav a:hover { color: #d4b896; }
+  .v2 p { line-height: 1.8; font-size: 0.95rem; color: #b8a590; }
+  .v2 .label { background: #2a2520; color: #c4a87c; }
+
+  /* ── Variant 3: Garden Library ── */
+  .v3 { background: #f8faf6; color: #2d3a24; }
+  .v3 .preview { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .v3 h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.3rem; color: #1a2e12; }
+  .v3 .nav { display: flex; gap: 1.2rem; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+  .v3 .nav a { color: #5a7a4a; text-decoration: none; }
+  .v3 .nav a:hover { color: #2d4a1e; }
+  .v3 p { line-height: 1.8; font-size: 0.95rem; }
+  .v3 .label { background: #e8efe2; color: #3a5a2a; }
+</style>
+</head>
+<body>
+<h2>pick a direction</h2>
+<div class="grid">
+
+  <div class="card v1">
+    <div class="preview">
+      <h1>caithmac</h1>
+      <div class="nav"><a href="#">writing</a><a href="#">research</a><a href="#">now</a></div>
+      <p>stories, poems, research.<br>A quiet corner of the internet.</p>
+    </div>
+    <div class="label">Reading Room — warm cream, serif, bookish</div>
+  </div>
+
+  <div class="card v2">
+    <div class="preview">
+      <h1>caithmac</h1>
+      <div class="nav"><a href="#">writing</a><a href="#">research</a><a href="#">now</a></div>
+      <p>stories, poems, research.<br>Words by lamplight.</p>
+    </div>
+    <div class="label">Study — dark, intimate, focused</div>
+  </div>
+
+  <div class="card v3">
+    <div class="preview">
+      <h1>caithmac</h1>
+      <div class="nav"><a href="#">writing</a><a href="#">research</a><a href="#">now</a></div>
+      <p>stories, poems, research.<br>Clear air, deep roots.</p>
+    </div>
+    <div class="label">Garden Library — light green, clean, calm</div>
+  </div>
+
+</div>
+</body>
+</html>

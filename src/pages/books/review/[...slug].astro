@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews', ({ data }) => data.status === 'published');
+  return reviews.map(review => ({
+    params: { slug: review.id },
+    props: { review },
+  }));
+}
+
+const { review } = Astro.props;
+const { Content } = await render(review);
+
+const sidebarLinks = [
+  { href: '/books', text: 'all books' },
+  { href: '/books#read', text: 'read shelf' },
+  { href: '/books#reading', text: 'currently reading' },
+  { href: '/books#to-read', text: 'to read' },
+];
+
+const shelfLabels: Record<string, string> = {
+  'read': 'read',
+  'currently-reading': 'currently reading',
+  'to-read': 'to read',
+};
+---
+
+<BaseLayout
+  current="books"
+  sidebarTitle="bookshelf"
+  sidebarLinks={sidebarLinks}
+>
+  <a href="/books" class="back-link">← bookshelf</a>
+  <h1>{review.data.title}</h1>
+  <p class="subtitle">{review.data.author} · {review.data.published || 'n.d.'} · {shelfLabels[review.data.shelf] || review.data.shelf}{review.data.rating > 0 ? ` · ${'★'.repeat(review.data.rating)}` : ''}</p>
+
+  {review.data.cover && (
+    <img src={review.data.cover} alt={review.data.title} class="review-cover" />
+  )}
+
+  <div class="review-body">
+    <Content />
+  </div>
+</BaseLayout>
+
+<style>
+  .back-link {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+  .back-link:hover {
+    color: var(--text);
+  }
+  .review-cover {
+    max-width: 180px;
+    float: right;
+    margin: 0 0 1.5rem 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    border-radius: 3px;
+  }
+  .review-body {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-top: 1.5rem;
+  }
+  .review-body p {
+    margin-bottom: 1.2rem;
+  }
+  @media (max-width: 600px) {
+    .review-cover {
+      float: none;
+      max-width: 120px;
+      margin: 0 auto 1.5rem;
+      display: block;
+    }
+  }
+</style>

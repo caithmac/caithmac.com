@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import booksData from '../data/books.json';
+
+const reviews = await getCollection('reviews', ({ data }) => data.status === 'published');
+const reviewedIds = new Set(reviews.map(r => r.data.goodreadsId));
+
+const currentlyReading = booksData["currently-reading"] || [];
+const read = booksData["read"] || [];
+const toRead = booksData["to-read"] || [];
+
+function bookLink(book: any) {
+  if (reviewedIds.has(book.goodreads_id)) {
+    const review = reviews.find(r => r.data.goodreadsId === book.goodreads_id);
+    return `/books/review/${review?.id}`;
+  }
+  return book.link;
+}
+
+function bookTarget(book: any) {
+  return reviewedIds.has(book.goodreads_id) ? '_self' : '_blank';
+}
+
+const sidebarLinks = [
+  { href: '/books#reading', text: 'currently reading' },
+  { href: '/books#read', text: 'read' },
+  { href: '/books#to-read', text: 'to read' },
+  { href: 'https://www.goodreads.com/user/show/36894413-satya-srivastava', text: 'goodreads profile' },
+];
+---
+
+<BaseLayout
+  current="books"
+  artwork="paintings/web-water-lilies-met.jpg"
+  caption="Claude Monet, Water Lilies, 1916–1919 (The Met)"
+  sidebarTitle="shelves"
+  sidebarLinks={sidebarLinks}
+>
+  <h1>bookshelf</h1>
+  <p class="subtitle">{reviews.length} reviews written · {read.length + currentlyReading.length + toRead.length} books tracked</p>
+
+  {currentlyReading.length > 0 && (
+    <>
+      <h2 id="reading">currently reading</h2>
+      <div class="book-grid">
+        {currentlyReading.map(book => (
+          <a href={bookLink(book)} class="book-card" target={bookTarget(book)}>
+            <img src={book.image} alt={book.title} loading="lazy" />
+            <div class="book-info">
+              <span class="book-title">{book.title}</span>
+              <span class="book-author">{book.author}</span>
+              {reviewedIds.has(book.goodreads_id) && <span class="has-review">reviewed</span>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </>
+  )}
+
+  <h2 id="read">read</h2>
+  <div class="book-grid">
+    {read.map(book => (
+      <a href={bookLink(book)} class="book-card" target={bookTarget(book)}>
+        <img src={book.image} alt={book.title} loading="lazy" />
+        <div class="book-info">
+          <span class="book-title">{book.title}</span>
+          <span class="book-author">{book.author}</span>
+          {reviewedIds.has(book.goodreads_id) && <span class="has-review">reviewed</span>}
+          {book.rating !== "0" && !reviewedIds.has(book.goodreads_id) && (
+            <span class="book-rating">{'★'.repeat(Number(book.rating))}</span>
+          )}
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <h2 id="to-read">to read</h2>
+  <div class="book-grid">
+    {toRead.map(book => (
+      <a href={bookLink(book)} class="book-card" target={bookTarget(book)}>
+        <img src={book.image} alt={book.title} loading="lazy" />
+        <div class="book-info">
+          <span class="book-title">{book.title}</span>
+          <span class="book-author">{book.author}</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+  }
+  .book-card {
+    text-decoration: none;
+    color: var(--text);
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .book-card:hover {
+    transform: translateY(-2px);
+  }
+  .book-card img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    display: block;
+  }
+  .book-info {
+    margin-top: 0.4rem;
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+  .book-title {
+    display: block;
+    font-weight: 500;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .book-author {
+    display: block;
+    color: var(--muted);
+    margin-top: 0.1rem;
+  }
+  .book-rating {
+    display: block;
+    color: var(--accent);
+    font-size: 0.65rem;
+    margin-top: 0.15rem;
+  }
+  .has-review {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.6rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 2px;
+    margin-top: 0.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 600px) {
+    .book-grid {
+      grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+      gap: 0.8rem;
+    }
+  }
+</style>

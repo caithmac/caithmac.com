@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>caithmac — a literary journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:opsz,wght@14..32,400;14..32,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --text: #1c1c1c;
+      --muted: #6e6e6e;
+      --faint: #d4cfc8;
+      --accent: #8b5e3c;
+      --hover: #f0ebe0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Full-width artwork ── */
+    .artwork {
+      width: 100%;
+      max-height: 60vh;
+      overflow: hidden;
+      position: relative;
+      border-bottom: 1px solid var(--faint);
+    }
+    .artwork img {
+      width: 100%;
+      height: 60vh;
+      object-fit: cover;
+      display: block;
+    }
+    .artwork-caption {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 2rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+
+    /* ── Two-column body ── */
+    .journal-body {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 7fr 3fr;
+      gap: 3rem;
+      padding: 3rem 2rem 5rem;
+    }
+
+    /* ── Left column: main content ── */
+    .main-content {
+      min-height: 60vh;
+    }
+
+    .main-content h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.8rem;
+      font-weight: 500;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .main-content .subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .main-content h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-top: 2.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .main-content p {
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #2a2a2a;
+    }
+
+    .main-content a {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+      transition: border-color 0.15s;
+    }
+    .main-content a:hover {
+      border-bottom-color: var(--text);
+    }
+
+    .main-content ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 2rem;
+    }
+    .main-content li {
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--faint);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ── Right column: contextual nav ── */
+    .context-nav {
+      padding-top: 0.5rem;
+    }
+
+    .context-nav h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--faint);
+    }
+
+    .context-nav a {
+      display: block;
+      padding: 0.6rem 0;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-bottom: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .context-nav a:hover {
+      color: var(--accent);
+      padding-left: 0.4rem;
+    }
+    .context-nav a + a {
+      border-top: 1px solid var(--faint);
+    }
+
+    .context-nav .nav-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.15rem;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .site-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    .site-nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .site-nav a {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+      border-top: 1px solid var(--faint);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .journal-body {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 2rem 1.2rem 3rem;
+      }
+      .context-nav {
+        border-top: 1px solid var(--faint);
+        padding-top: 1.5rem;
+      }
+      .artwork img { height: 35vh; }
+      .main-content h1 { font-size: 2.2rem; }
+      .site-header { padding: 1rem 1.2rem 0; }
+      .site-footer { padding: 1.5rem 1.2rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="/" class="site-title">caithmac</a>
+    <nav class="site-nav">
+      <a href="/writing">writing</a>
+      <a href="/research">research</a>
+      <a href="/now">now</a>
+    </nav>
+  </header>
+
+  <!-- Full-width artwork -->
+  <div class="artwork">
+    <img src="/paintings/web-bridge-water-lilies.jpg" alt="Bridge over a Pond of Water Lilies — Claude Monet, 1899">
+    <span class="artwork-caption">Claude Monet, Bridge over a Pond of Water Lilies, 1899</span>
+  </div>
+
+  <!-- Two-column body -->
+  <div class="journal-body">
+    
+    <!-- Left: main content -->
+    <main class="main-content">
+      <h1>hi, i'm caithmac</h1>
+      <p class="subtitle">stories, poems, machine learning research — a library of things i've made and things i'm thinking about</p>
+
+      <p>i write stories and poems. i do machine learning research. this is where both lives collide.</p>
+      <p>currently: finishing PhD, running MolE-RTD experiments, reading DeBERTa.</p>
+
+      <h2>recent</h2>
+      <ul>
+        <li><a href="/research">ensemble consensus for active learning</a> — how four models agree (and disagree) on which molecules to test next</li>
+        <li><a href="/writing">coming soon</a> — stories find their way here eventually</li>
+      </ul>
+
+      <h2>elsewhere</h2>
+      <ul>
+        <li><a href="https://github.com/caithmac">github</a> — code, experiments, half-finished ideas</li>
+      </ul>
+    </main>
+
+    <!-- Right: contextual navigation -->
+    <aside class="context-nav">
+      <h3>in this journal</h3>
+      <a href="/research">
+        <span class="nav-label">essay</span>
+        ensemble consensus for active learning
+      </a>
+      <a href="/now">
+        <span class="nav-label">status</span>
+        what i'm doing right now
+      </a>
+      <a href="/writing">
+        <span class="nav-label">stories</span>
+        coming soon
+      </a>
+
+      <h3 style="margin-top: 2rem;">elsewhere</h3>
+      <a href="https://github.com/caithmac">github</a>
+    </aside>
+
+  </div>
+
+  <footer class="site-footer">
+    <span>© 2026 caithmac</span>
+    <span>a quiet corner of the internet</span>
+  </footer>
+
+</body>
+</html>

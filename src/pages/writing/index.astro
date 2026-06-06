@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const reviews = await getCollection('reviews', ({ data }) => data.status === 'published');
+
+const storyLinks = [
+  { href: '/writing/museum', label: 'story', text: 'Museum' },
+  { href: '/writing/korean-cafe', label: 'story', text: 'Korean Cafe' },
+];
+
+const reviewLinks = reviews.map(r => ({
+  href: `/books/review/${r.id}`,
+  label: 'review',
+  text: r.data.title,
+}));
+
+const sidebarLinks = [...storyLinks, ...reviewLinks];
+---
+
+<BaseLayout
+  current="writing"
+  sidebarTitle="stories"
+  sidebarLinks={sidebarLinks}
+>
+  <h1>writing</h1>
+
+  <ul>
+    <li><a href="/writing/museum">Museum</a></li>
+    <li><a href="/writing/korean-cafe">Korean Cafe</a></li>
+  </ul>
+</BaseLayout>
